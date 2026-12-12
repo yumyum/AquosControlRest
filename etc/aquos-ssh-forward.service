@@ -1,0 +1,15 @@
+[Unit]
+Description=SSH reverse port forward for AquosControlRest (yu-yum.net:3333 -> localhost:3000)
+After=network-online.target aquos_control_rest.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=goma
+Group=goma
+ExecStart=/usr/bin/ssh -N -T -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=accept-new -R 3333:localhost:3000 -p 10022 goma@yu-yum.net
+Restart=always
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target
