@@ -44,16 +44,16 @@ npm install
 ```
 
 ## サービス設定
-1. etc/aquos_control_rest.service を /etc/systemd/system/ にコピー
-2. systemdをリロードして読み込む
-3. aquos_control_rest.serviceを有効化
+etc/ のユニットはテンプレートで、ユーザー名やパスはインストール時に置換されます。
+SSHポートフォワードの接続先は /etc/aquos-ssh-forward.env で指定します
+（etc/aquos-ssh-forward.env_sample を参照。リポジトリには含めません）。
 
 ### コマンド例
 ```shell
 cd AquosControlRest
-sudo cp etc/aquos_control_rest.service /etc/systemd/system/
-sudo systemd daemon-reload
-sudo systemd enable aquos_control_rest.service
+./etc/install.sh
+sudo vi /etc/aquos-ssh-forward.env   # 接続先を設定
+sudo systemctl start aquos_control_rest.service aquos-ssh-forward.service
 ```
 
 ## sshポートフォワード
