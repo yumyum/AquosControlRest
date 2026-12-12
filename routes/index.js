@@ -1,14 +1,15 @@
 const net = require('net');
-const { exec } = require('child_process');
+const { execFile } = require('child_process');
 const axios = require('axios');
 const express = require('express');
 const router = express.Router();
 
 // --- Configuration ---
 const CONFIG = {
-    AQUOS_IP: '192.168.1.32',
-    AQUOS_PORT: 10002,
-    REMO_IP: '192.168.1.200',
+    AQUOS_IP: process.env.AQUOS_IP || '192.168.1.32',
+    AQUOS_PORT: Number(process.env.AQUOS_PORT) || 10002,
+    REMO_IP: process.env.REMO_IP || '192.168.1.200',
+    AQUOS_TIMEOUT_MS: Number(process.env.AQUOS_TIMEOUT_MS) || 5000,
 };
 
 // --- Helper Functions ---
@@ -25,6 +26,10 @@ function sendAquosCommand(command) {
             host: CONFIG.AQUOS_IP
         }, () => {
             socket.write(command + '\r');
+        });
+
+        socket.setTimeout(CONFIG.AQUOS_TIMEOUT_MS, () => {
+            socket.destroy(new Error('AQUOS command timed out'));
         });
 
         let response = '';
@@ -50,16 +55,16 @@ function sendAquosCommand(command) {
  */
 function ps4Waker(command) {
     return new Promise((resolve, reject) => {
-        let param = '';
+        let args;
         if (command === 'up') {
-            param = '';
+            args = [];
         } else if (command === 'torne') {
-            param = ' start CUSA00442';
+            args = ['start', 'CUSA00442'];
         } else {
             return reject(new Error('Invalid PS4 command'));
         }
 
-        exec(`ps4-waker ${param}`, (err, stdout, stderr) => {
+        execFile('ps4-waker', args, (err, stdout, stderr) => {
             if (err) {
                 console.error(`ps4-waker stderr: ${stderr}`);
                 return reject(err);
@@ -99,8 +104,8 @@ async function sendRemoCmd(postData) {
 
 const handleAquosCommand = async (res, command) => {
     try {
-        await sendAquosCommand(command);
-        res.sendStatus(200);
+        const response = await sendAquosCommand(command);
+        res.status(200).send(response.trim());
     } catch (error) {
         console.error('AQUOS command failed:', error);
         res.status(500).send('Error sending command to AQUOS');

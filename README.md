@@ -21,14 +21,14 @@ sudo apt install zlib1g-dev libjpeg-dev libjpeg-dev python3-dev
 cd
 mkdir .local
 cd .local
-wget https://nodejs.org/dist/v22.17.1/node-v22.17.1-linux-armv7l.tar.xz
-tar Jxfv node-v22.17.1-linux-armv7l.tar.xz.tar.xz
+wget https://nodejs.org/dist/v22.19.0/node-v22.19.0-linux-x64.tar.xz  # 環境に合ったビルドを選ぶ
+tar Jxf node-v22.19.0-linux-x64.tar.xz
 mkdir bin
 cd bin
-ln -s ../node-v22.17.1-linux-armv7l/bin/node ./
-ln -s ../node-v22.17.1-linux-armv7l/bin/npm ./
-ln -s ../node-v22.17.1-linux-armv7l/bin/npx ./
-ln -s ../node-v22.17.1-linux-armv7l/bin/corepack ./
+ln -s ../node-v22.19.0-linux-x64/bin/node ./
+ln -s ../node-v22.19.0-linux-x64/bin/npm ./
+ln -s ../node-v22.19.0-linux-x64/bin/npx ./
+ln -s ../node-v22.19.0-linux-x64/bin/corepack ./
 vi ~/.bashrc
 # 下記を追記
 export PATH="$HOME/.local/bin:$PATH"
@@ -56,22 +56,16 @@ sudo vi /etc/aquos-ssh-forward.env   # 接続先を設定
 sudo systemctl start aquos_control_rest.service aquos-ssh-forward.service
 ```
 
-## sshポートフォワード
-1. ssh_forward/.env_sampleを.envにコピーし編集
-2. ssh_port_forward.shを実行
+## 設定
+環境変数で上書きできます（未指定時は既定値）。
 
-### コマンド例
-```shell
-cd AquosControlRest/ssh_forward
-cp .env_sample .env
-vi .env
-# TARGET_HOSTとTARGET_PORTを編集
-./ssh_port_forward.sh
-```
+| 変数 | 既定値 | 用途 |
+| --- | --- | --- |
+| AQUOS_IP | 192.168.1.32 | テレビのIPアドレス |
+| AQUOS_PORT | 10002 | テレビの制御ポート |
+| REMO_IP | 192.168.1.200 | Nature RemoのIPアドレス |
+| AQUOS_TIMEOUT_MS | 5000 | テレビ応答のタイムアウト |
+| PORT | 3000 | HTTP APIの待受ポート |
 
-## sshポートフォワードの自動起動
-1. cronに下記を記載
-```
-PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
-@reboot                  /home/pi/AquodControlRest/ssh_forward/onBoot.sh > /home/pi/AquodControlRest/ssh_forward/onBoot.log 2>&1
-```
+## PS4操作について
+/ps4 エンドポイントは ps4-waker コマンドが必要です（別途インストールしてください）。
