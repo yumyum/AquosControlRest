@@ -7,11 +7,14 @@
 set -euo pipefail
 
 APP_DIR="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
-NODE_BIN="$(command -v node || echo "$HOME/.local/bin/node")"
+# When run via sudo, install for the invoking user, not root.
+TARGET_USER="${SUDO_USER:-$USER}"
+TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
+NODE_BIN="$(command -v node || echo "$TARGET_HOME/.local/bin/node")"
 
 for unit in aquos_control_rest.service aquos-ssh-forward.service; do
-  sed -e "s|__USER__|$USER|g" \
-      -e "s|__HOME__|$HOME|g" \
+  sed -e "s|__USER__|$TARGET_USER|g" \
+      -e "s|__HOME__|$TARGET_HOME|g" \
       -e "s|__APP_DIR__|$APP_DIR|g" \
       -e "s|__NODE__|$NODE_BIN|g" \
       "$APP_DIR/etc/$unit" | sudo tee "/etc/systemd/system/$unit" > /dev/null
