@@ -2,6 +2,7 @@ const express = require('express');
 const logger = require('morgan');
 
 const routes = require('./routes/index');
+const { createAuthMiddleware } = require('./middleware/auth');
 
 const app = express();
 
@@ -9,7 +10,7 @@ app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-app.use('/', routes);
+app.use('/', createAuthMiddleware(process.env.API_TOKEN), routes);
 
 // catch 404 and forward to error handler
 app.use((req, res) => {

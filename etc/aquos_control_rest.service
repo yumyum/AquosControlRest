@@ -11,6 +11,8 @@ WorkingDirectory=__APP_DIR__
 ExecStart=__NODE__ ./bin/www
 Environment="PATH=__HOME__/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 Environment="NODE_ENV=production"
+# Optional: API_TOKEN and other settings (see etc/aquos-control-rest.env_sample)
+EnvironmentFile=-/etc/aquos-control-rest.env
 Restart=on-failure
 RestartSec=10s
 

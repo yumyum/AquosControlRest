@@ -112,11 +112,11 @@ const handleAquosCommand = async (res, command) => {
     }
 };
 
-router.get('/input1', (req, res) => handleAquosCommand(res, 'IAVD0001'));
-router.get('/input2', (req, res) => handleAquosCommand(res, 'IAVD0002'));
-router.get('/tv', (req, res) => handleAquosCommand(res, 'ITVD0   '));
+router.all('/input1', (req, res) => handleAquosCommand(res, 'IAVD0001'));
+router.all('/input2', (req, res) => handleAquosCommand(res, 'IAVD0002'));
+router.all('/tv', (req, res) => handleAquosCommand(res, 'ITVD0   '));
 
-router.get('/cmd', (req, res) => {
+router.all('/cmd', (req, res) => {
     const { value1: cmd } = req.query;
     if (!cmd) {
         return res.status(400).send('Missing "value1" query parameter.');
@@ -124,7 +124,7 @@ router.get('/cmd', (req, res) => {
     handleAquosCommand(res, cmd);
 });
 
-router.get('/channel', (req, res) => {
+router.all('/channel', (req, res) => {
     const { value1: channel } = req.query;
     const channelMap = {
         '1': 'IRCO024E', '2': 'IRCO024F', '3': 'IRCO0250', '4': 'IRCO0251',
@@ -139,7 +139,7 @@ router.get('/channel', (req, res) => {
     handleAquosCommand(res, cmd);
 });
 
-router.get('/ps4', async (req, res) => {
+router.all('/ps4', async (req, res) => {
     const { value1: cmd } = req.query;
     try {
         await ps4Waker(cmd);
@@ -153,7 +153,7 @@ router.get('/ps4', async (req, res) => {
     }
 });
 
-router.get('/remo', async (req, res) => {
+router.all('/remo', async (req, res) => {
     const { value1: cmd } = req.query;
     const remoCommands = {
         up: { "format": "us", "freq": 38, "data": [8967, 4561, 529, 603, 529, 604, 530, 606, 531, 1707, 535, 1709, 529, 1717, 527, 1709, 531, 603, 532, 1711, 530, 1711, 530, 1710, 533, 604, 532, 600, 530, 609, 525, 604, 531, 1714, 529, 597, 534, 1713, 532, 1710, 530, 1709, 534, 1711, 530, 597, 535, 604, 532, 600, 530, 1713, 535, 593, 538, 598, 535, 597, 535, 606, 531, 1708, 532, 1711, 533, 1705, 535, 40159, 8970, 2287, 534] },
