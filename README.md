@@ -66,6 +66,23 @@ sudo systemctl start aquos_control_rest.service aquos-ssh-forward.service
 | REMO_IP | 192.168.1.200 | Nature RemoのIPアドレス |
 | AQUOS_TIMEOUT_MS | 5000 | テレビ応答のタイムアウト |
 | PORT | 3000 | HTTP APIの待受ポート |
+| API_TOKEN | （未設定） | 設定すると `Authorization: Bearer <token>` ヘッダーが必須になる |
 
 ## PS4操作について
 /ps4 エンドポイントは ps4-waker コマンドが必要です（別途インストールしてください）。
+
+## 認証
+外部（IFTTTなど）から呼ぶ場合は、必ずAPI_TOKENを設定してください。
+トークンはリポジトリに含めず、/etc/aquos-control-rest.env に書きます
+（etc/aquos-control-rest.env_sample を参照）。
+
+```shell
+openssl rand -hex 32   # トークンを生成
+sudo vi /etc/aquos-control-rest.env   # API_TOKEN=<生成した値>
+sudo systemctl restart aquos_control_rest.service
+```
+
+呼び出し側はヘッダー `Authorization: Bearer <token>` を付けます。
+IFTTTのWebhooksアクションでは Additional Headers 欄に書けます。
+リバースプロキシ経由で公開する場合のnginx設定例は
+etc/nginx-smarthome.conf.example を参照してください。

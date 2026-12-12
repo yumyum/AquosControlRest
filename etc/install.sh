@@ -21,6 +21,11 @@ for unit in aquos_control_rest.service aquos-ssh-forward.service; do
   echo "installed /etc/systemd/system/$unit"
 done
 
+if [ ! -f /etc/aquos-control-rest.env ]; then
+  sudo cp "$APP_DIR/etc/aquos-control-rest.env_sample" /etc/aquos-control-rest.env
+  echo "created /etc/aquos-control-rest.env from sample; set API_TOKEN to enable authentication"
+fi
+
 if [ ! -f /etc/aquos-ssh-forward.env ]; then
   sudo cp "$APP_DIR/etc/aquos-ssh-forward.env_sample" /etc/aquos-ssh-forward.env
   echo "created /etc/aquos-ssh-forward.env from sample; edit it before starting aquos-ssh-forward"

@@ -1,0 +1,14 @@
+# Example nginx location for exposing the API through a reverse proxy
+# (e.g. for IFTTT webhooks). The Bearer token itself is verified by the app
+# (API_TOKEN), so it does not need to be duplicated here.
+#
+# location /smarthome/ {
+#     limit_except GET POST { deny all; }
+#     proxy_pass http://localhost:3333/;
+#     proxy_redirect off;
+#     proxy_set_header Host $host;
+#     proxy_set_header X-Real-IP $remote_addr;
+#     proxy_set_header X-Forwarded-Host $host;
+#     proxy_set_header X-Forwarded-Proto $scheme;
+#     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+# }
